@@ -1,0 +1,38 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.lazycoffee/lazycoffee-mcp",
+  "title": "LazyCoffee MCP",
+  "description": "Human-in-the-loop AI credential broker with biometric approval, TOTP codes & E2EE vault.",
+  "version": "1.2.2",
+  "websiteUrl": "https://www.lazycoffee.com/en/docs/guides/ai-auth",
+  "repository": {
+    "url": "https://github.com/lazycoffee/lazycoffee-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "lazycoffee-mcp",
+      "version": "1.2.2",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "LAZYCOFFEE_AGENT_TOKEN",
+          "description": "Scoped agent token (lca_...) created in the LazyCoffee App.",
+          "isRequired": true,
+          "isSecret": true
+        },
+        {
+          "name": "LAZYCOFFEE_API_URL",
+          "description": "Optional API base URL (defaults to https://www.lazycoffee.com).",
+          "default": "https://www.lazycoffee.com",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}
