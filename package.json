@@ -1,0 +1,56 @@
+{
+  "name": "lazycoffee-mcp",
+  "mcpName": "io.github.lazycoffee/lazycoffee-mcp",
+  "version": "1.3.0",
+  "description": "LazyCoffee Human-in-the-Loop AI Credential Broker MCP Server",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "lazycoffee",
+    "2fa",
+    "totp",
+    "credential-broker",
+    "ai-agent",
+    "security",
+    "e2ee"
+  ],
+  "homepage": "https://github.com/lazycoffee/lazycoffee-mcp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lazycoffee/lazycoffee-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/lazycoffee/lazycoffee-mcp/issues"
+  },
+  "author": "LazyCoffee",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "bin": {
+    "lazycoffee-mcp": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "E2EE_SPEC.md",
+    "SECURITY.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
+  "scripts": {
+    "build": "bun run scripts/build.ts",
+    "test": "node tests/node_smoke.mjs && node --test tests/e2ee_vectors.mjs",
+    "test:node": "node tests/node_smoke.mjs && node --test tests/e2ee_vectors.mjs",
+    "prepublishOnly": "bun run build && npm test",
+    "start": "bun run src/index.ts"
+  }
+}

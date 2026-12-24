@@ -1,0 +1,75 @@
+name: Release MCP (OIDC)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.41
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Upgrade npm for Trusted Publishing (OIDC)
+        run: npm install -g "npm@^11.5.1"
+
+      - name: Build and verify standalone package
+        run: |
+          bun run build
+          npm test
+
+      - name: Publish to npm via Trusted Publishing (idempotent)
+        run: |
+          set -euo pipefail
+          PKG_NAME="$(node -p "require('./package.json').name")"
+          PKG_VER="$(node -p "require('./package.json').version")"
+          if npm view "${PKG_NAME}@${PKG_VER}" version --registry=https://registry.npmjs.org >/dev/null 2>&1; then
+            echo "${PKG_NAME}@${PKG_VER} is already published on npm; skipping npm publish."
+          else
+            npm publish --provenance --access public --registry=https://registry.npmjs.org
+          fi
+
+      - name: Install cosign
+        uses: sigstore/cosign-installer@v4.1.4
+
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          ver_num="${MCP_PUBLISHER_VERSION#v}"
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          checksums="registry_${ver_num}_checksums.txt"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "${archive}" "${base_url}/${archive}"
+          curl --fail --location --silent --show-error --output "${archive}.sigstore.json" "${base_url}/${archive}.sigstore.json"
+          curl --fail --location --silent --show-error --output "${checksums}" "${base_url}/${checksums}"
+          sha256sum --ignore-missing --check "${checksums}"
+          cosign verify-blob \
+            --bundle "${archive}.sigstore.json" \
+            --certificate-identity-regexp "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@.+" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "${archive}"
+          tar xz -f "${archive}" mcp-publisher
+          chmod +x mcp-publisher
+
+      - name: Authenticate and publish to Official MCP Registry (GitHub OIDC)
+        run: |
+          set -euo pipefail
+          ./mcp-publisher login github-oidc
+          ./mcp-publisher validate
+          ./mcp-publisher publish --skip-existing
